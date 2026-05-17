@@ -32,7 +32,7 @@ export default function ProgressPage() {
     return () => clearTimeout(t);
   }, [status, applicationNumber, router]);
 
-  const stepIndex = ANALYSIS_STEPS.findIndex((s) => s.label === currentStep);
+  const stepIndex = ANALYSIS_STEPS.findIndex((s) => currentStep?.startsWith(s.label));
   const currentIndex = stepIndex === -1 ? 0 : stepIndex;
 
   return (

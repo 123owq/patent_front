@@ -9,8 +9,8 @@ export const ANALYSIS_STEPS: Step[] = [
   { label: '통지서 분석',    en: 'Office Action' },
   { label: '청구항 파싱',    en: 'Claim Parsing' },
   { label: '상세설명 매핑',  en: 'Spec Mapping'  },
-  { label: 'Claim Chart 생성', en: 'Claim Chart'  },
-  { label: '공격·방어 전략', en: 'Strategy'       },
+  { label: 'Claim Chart 생성·검증', en: 'Claim Chart'  },
+  { label: '공격·방어 전략 생성', en: 'Strategy'       },
   { label: '보정청구항 생성', en: 'Amendments'    },
 ];
 

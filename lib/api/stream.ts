@@ -54,6 +54,7 @@ export function subscribeProgress(
     // 페이지가 백그라운드여도 연결 유지 (분석은 보통 30~60초)
     openWhenHidden: true,
     onmessage(ev) {
+      if (!ev.data?.trim()) return;
       try {
         const parsed = JSON.parse(ev.data) as ProgressEvent;
         callbacks.onEvent(parsed);
