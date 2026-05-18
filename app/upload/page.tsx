@@ -35,7 +35,7 @@ const DEMO_FILES: PreparedFile[] = [
 
 export default function UploadPage() {
   const router = useRouter();
-  const [appNum, setAppNum] = useState(config.useMock ? '10-2014-0036561' : '');
+  const [appNum, setAppNum] = useState(config.useMock ? '10-2014-0036561' : '10-2014-0036561');
   const [files, setFiles] = useState<PreparedFile[]>(config.useMock ? DEMO_FILES : []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +97,7 @@ export default function UploadPage() {
             value={appNum}
             onChange={(e) => setAppNum(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleStart()}
-            placeholder="10-2024-XXXXXXX"
+            placeholder="10-2014-0036561"
             className="w-full px-3.5 py-2.5 text-[15px] border-[1.5px] border-border rounded-md outline-none font-mono text-text bg-bg transition-colors focus:border-accent"
           />
         </div>
