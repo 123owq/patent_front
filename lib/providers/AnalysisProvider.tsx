@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useAnalysis } from '@/lib/hooks/useAnalysis';
 import type { AnalysisResult } from '@/lib/types/analysis';
 
@@ -9,6 +10,7 @@ interface AnalysisCtx {
   isLoading: boolean;
   error: unknown;
   mutate: () => void;
+  modelId: string | null;
 }
 
 const Ctx = createContext<AnalysisCtx>({
@@ -16,6 +18,7 @@ const Ctx = createContext<AnalysisCtx>({
   isLoading: true,
   error: null,
   mutate: () => {},
+  modelId: null,
 });
 
 export function AnalysisProvider({
@@ -25,8 +28,10 @@ export function AnalysisProvider({
   applicationNumber: string;
   children: React.ReactNode;
 }) {
-  const value = useAnalysis(applicationNumber);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  const searchParams = useSearchParams();
+  const modelId = searchParams.get('model_id');
+  const value = useAnalysis(applicationNumber, modelId);
+  return <Ctx.Provider value={{ ...value, modelId }}>{children}</Ctx.Provider>;
 }
 
 /** 결과 탭 페이지에서 분석 데이터를 가져오는 훅 */

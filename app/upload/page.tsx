@@ -6,6 +6,11 @@ import { UploadDropzone } from '@/components/upload/UploadDropzone';
 import { PreparedFileList, type PreparedFile } from '@/components/upload/PreparedFileList';
 import { api } from '@/lib/api';
 import { config } from '@/lib/config';
+import {
+  ANALYSIS_MODEL_OPTIONS,
+  DEFAULT_ANALYSIS_MODEL_ID,
+  withModelQuery,
+} from '@/lib/model-options';
 
 /** 업로드된 File 객체를 PreparedFile 메타데이터로 변환 */
 function toMeta(file: File): PreparedFile {
@@ -36,6 +41,7 @@ const DEMO_FILES: PreparedFile[] = [
 export default function UploadPage() {
   const router = useRouter();
   const [appNum, setAppNum] = useState(config.useMock ? '10-2014-0036561' : '10-2014-0036561');
+  const [modelId, setModelId] = useState(DEFAULT_ANALYSIS_MODEL_ID);
   const [files, setFiles] = useState<PreparedFile[]>(config.useMock ? DEMO_FILES : []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,10 +64,13 @@ export default function UploadPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.startAnalysis({ application_number: appNum.trim() });
+      const res = await api.startAnalysis({
+        application_number: appNum.trim(),
+        model_id: modelId,
+      });
       /* analysis_id는 SSE 구독에 필요 — sessionStorage로 progress page에 전달 */
       sessionStorage.setItem('pending_analysis_id', res.analysis_id);
-      router.push(`/analysis/${encodeURIComponent(appNum.trim())}/progress`);
+      router.push(withModelQuery(`/analysis/${encodeURIComponent(appNum.trim())}/progress`, res.model_id ?? modelId));
     } catch (err) {
       setError(err instanceof Error ? err.message : '분석 시작에 실패했습니다.');
       setLoading(false);
@@ -100,6 +109,20 @@ export default function UploadPage() {
             placeholder="10-2014-0036561"
             className="w-full px-3.5 py-2.5 text-[15px] border-[1.5px] border-border rounded-md outline-none font-mono text-text bg-bg transition-colors focus:border-accent"
           />
+          <label className="block text-[11px] font-bold text-muted uppercase tracking-[0.5px] mt-4 mb-2">
+            Analysis Model
+          </label>
+          <select
+            value={modelId}
+            onChange={(e) => setModelId(e.target.value)}
+            className="w-full px-3.5 py-2.5 text-[14px] border-[1.5px] border-border rounded-md outline-none font-mono text-text bg-bg transition-colors focus:border-accent"
+          >
+            {ANALYSIS_MODEL_OPTIONS.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* 드롭존 */}

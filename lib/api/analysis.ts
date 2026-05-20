@@ -7,6 +7,7 @@ import type {
   RerunStrategyRequest,
 } from '../types/analysis';
 import type { CitedArtDetail } from '../types/output';
+import { withModelQuery } from '../model-options';
 
 export async function startAnalysis(
   req: StartAnalysisRequest,
@@ -19,9 +20,10 @@ export async function startAnalysis(
 
 export async function getAnalysis(
   applicationNumber: string,
+  modelId?: string | null,
 ): Promise<AnalysisResult> {
   return apiFetch<AnalysisResult>(
-    `/api/v1/analysis/${encodeURIComponent(applicationNumber)}`,
+    withModelQuery(`/api/v1/analysis/${encodeURIComponent(applicationNumber)}`, modelId),
   );
 }
 
@@ -37,9 +39,13 @@ export async function getCitedArtDetail(
 export async function rerunAmendment(
   applicationNumber: string,
   req: RerunAmendmentRequest,
+  modelId?: string | null,
 ): Promise<AnalysisResult> {
   return apiFetch<AnalysisResult>(
-    `/api/v1/analysis/${encodeURIComponent(applicationNumber)}/rerun-amendment`,
+    withModelQuery(
+      `/api/v1/analysis/${encodeURIComponent(applicationNumber)}/rerun-amendment`,
+      modelId,
+    ),
     { method: 'POST', body: JSON.stringify(req) },
   );
 }
@@ -47,9 +53,13 @@ export async function rerunAmendment(
 export async function rerunStrategy(
   applicationNumber: string,
   req: RerunStrategyRequest,
+  modelId?: string | null,
 ): Promise<AnalysisResult> {
   return apiFetch<AnalysisResult>(
-    `/api/v1/analysis/${encodeURIComponent(applicationNumber)}/rerun-strategy`,
+    withModelQuery(
+      `/api/v1/analysis/${encodeURIComponent(applicationNumber)}/rerun-strategy`,
+      modelId,
+    ),
     { method: 'POST', body: JSON.stringify(req) },
   );
 }

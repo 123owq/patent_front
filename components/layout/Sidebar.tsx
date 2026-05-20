@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { useAnalysisCtx } from '@/lib/providers/AnalysisProvider';
+import { withModelQuery } from '@/lib/model-options';
 
 const NAV = [
   { id: 'summary',    icon: '📊', label: '분석 요약',      sub: 'Summary'    },
@@ -14,7 +15,7 @@ const NAV = [
 
 export function Sidebar({ applicationNumber }: { applicationNumber: string }) {
   const pathname  = usePathname();
-  const { analysis } = useAnalysisCtx();
+  const { analysis, modelId } = useAnalysisCtx();
 
   /* 불일치 건수 — Claim Chart 탭 배지 */
   const disagreements = analysis?.claim_chart.charts
@@ -54,7 +55,10 @@ export function Sidebar({ applicationNumber }: { applicationNumber: string }) {
       {/* 네비게이션 */}
       <nav className="flex-1 px-2 py-2.5 overflow-y-auto">
         {NAV.map((n) => {
-          const href   = `/analysis/${encodeURIComponent(applicationNumber)}/${n.id}`;
+          const href   = withModelQuery(
+            `/analysis/${encodeURIComponent(applicationNumber)}/${n.id}`,
+            modelId,
+          );
           const active = pathname.includes(`/${n.id}`);
           const badge  = n.id === 'chart' && disagreements > 0 ? `⚠${disagreements}` : undefined;
           return (

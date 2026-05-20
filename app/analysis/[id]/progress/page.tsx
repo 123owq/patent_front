@@ -1,17 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ProgressBar } from '@/components/progress/ProgressBar';
 import { ProgressStepper, ANALYSIS_STEPS } from '@/components/progress/ProgressStepper';
 import { ProgressLogConsole } from '@/components/progress/ProgressLogConsole';
 import { useAnalysisStream } from '@/lib/hooks/useAnalysisStream';
+import { withModelQuery } from '@/lib/model-options';
 
 export default function ProgressPage() {
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
   const router  = useRouter();
 
   const applicationNumber = decodeURIComponent(params.id);
+  const modelId = searchParams.get('model_id');
   const [analysisId, setAnalysisId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,11 +29,11 @@ export default function ProgressPage() {
     if (status !== 'done') return;
     sessionStorage.removeItem('pending_analysis_id');
     const t = setTimeout(
-      () => router.replace(`/analysis/${encodeURIComponent(applicationNumber)}/summary`),
+      () => router.replace(withModelQuery(`/analysis/${encodeURIComponent(applicationNumber)}/summary`, modelId)),
       600,
     );
     return () => clearTimeout(t);
-  }, [status, applicationNumber, router]);
+  }, [status, applicationNumber, modelId, router]);
 
   const stepIndex = ANALYSIS_STEPS.findIndex((s) => currentStep?.startsWith(s.label));
   const currentIndex = stepIndex === -1 ? 0 : stepIndex;

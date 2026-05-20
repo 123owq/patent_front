@@ -49,6 +49,7 @@ export interface AnalysisResult {
 
 export interface StartAnalysisRequest {
   application_number: string;
+  model_id?: string | null;
   /** 파일 업로드 경로 또는 ID (백엔드에서 매핑) */
   patent_file_key?: string | null;
   office_action_file_key?: string | null;
@@ -58,6 +59,7 @@ export interface StartAnalysisRequest {
 export interface StartAnalysisResponse {
   analysis_id: string;
   application_number: string;
+  model_id?: string | null;
   status: 'started';
 }
 

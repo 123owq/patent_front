@@ -10,7 +10,7 @@ import { LoadingSpinner }      from '@/components/shared/LoadingSpinner';
 import { api }                 from '@/lib/api';
 
 export default function AmendmentsPage() {
-  const { analysis, isLoading, mutate } = useAnalysisCtx();
+  const { analysis, isLoading, mutate, modelId } = useAnalysisCtx();
   const [active, setActive]    = useState<ActiveDraft>('defensive');
   const [rerunning, setRerunning] = useState(false);
   const [rerunError, setRerunError] = useState<string | null>(null);
@@ -28,7 +28,7 @@ export default function AmendmentsPage() {
     try {
       await api.rerunAmendment(analysis.application_number, {
         user_instruction: instruction,
-      });
+      }, modelId);
       // SWR 캐시 무효화 → 최신 결과 다시 fetch
       mutate();
     } catch (e) {
