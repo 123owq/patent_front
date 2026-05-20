@@ -9,6 +9,8 @@ import type {
 import type { CitedArtDetail } from '../types/output';
 import { withModelQuery } from '../model-options';
 
+const RERUN_TIMEOUT_MS = 300_000;
+
 export async function startAnalysis(
   req: StartAnalysisRequest,
 ): Promise<StartAnalysisResponse> {
@@ -46,7 +48,7 @@ export async function rerunAmendment(
       `/api/v1/analysis/${encodeURIComponent(applicationNumber)}/rerun-amendment`,
       modelId,
     ),
-    { method: 'POST', body: JSON.stringify(req) },
+    { method: 'POST', body: JSON.stringify(req), timeoutMs: RERUN_TIMEOUT_MS },
   );
 }
 
@@ -60,6 +62,6 @@ export async function rerunStrategy(
       `/api/v1/analysis/${encodeURIComponent(applicationNumber)}/rerun-strategy`,
       modelId,
     ),
-    { method: 'POST', body: JSON.stringify(req) },
+    { method: 'POST', body: JSON.stringify(req), timeoutMs: RERUN_TIMEOUT_MS },
   );
 }

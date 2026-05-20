@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { api } from '../api';
+import { dedupeRerunProposals } from '../chat-proposals';
 import type { Message, EditProposal, RerunProposal, PatchProposal } from '../types/chat';
 import type { StrategyType } from '../types/output';
 
@@ -71,7 +72,7 @@ export function useChatbot(applicationNumber: string | null) {
             setStreamingText(accumulated);
           },
           onRerunProposal: (incoming) => {
-            setRerunProposals(incoming);
+            setRerunProposals(dedupeRerunProposals(incoming));
           },
           onPatchProposal: (incoming) => {
             setPatchProposals(incoming);

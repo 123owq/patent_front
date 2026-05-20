@@ -36,6 +36,7 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [rerunning, setRerunning] = useState<RerunProposal['tool_name'] | null>(null);
   const [rerunDone, setRerunDone] = useState<RerunProposal['tool_name'] | null>(null);
+  const [rerunError, setRerunError] = useState<string | null>(null);
   const [applyingPatch, setApplyingPatch] = useState<number | null>(null);
   const [patchDone, setPatchDone] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -81,6 +82,7 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
     setInput('');
     setShowSuggestions(false);
     setRerunDone(null);
+    setRerunError(null);
     send(q, activeStrategy);
   };
 
@@ -113,6 +115,7 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
   /* 재실행 실행 */
   const handleRerun = async (proposal: RerunProposal) => {
     setRerunning(proposal.tool_name);
+    setRerunError(null);
     try {
       if (proposal.tool_name === 'strategy') {
         await api.rerunStrategy(applicationNumber, { user_instruction: proposal.instruction });
@@ -124,6 +127,7 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
       dismissRerunProposals();
     } catch (e) {
       console.error('rerun failed', e);
+      setRerunError(e instanceof Error ? e.message : '재생성 중 오류가 발생했습니다.');
     } finally {
       setRerunning(null);
     }
@@ -311,6 +315,18 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
           )}
 
           {/* 에러 표시 */}
+          {rerunError && (
+            <div className="flex items-center gap-2 mt-1 mb-2 px-3 py-2 rounded-lg bg-red-light border border-red text-[12px] text-red">
+              <span>재생성 실패: {rerunError}</span>
+              <button
+                onClick={() => setRerunError(null)}
+                className="ml-auto text-muted hover:text-text bg-transparent border-none cursor-pointer text-[13px] leading-none"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
           {error && (
             <div className="text-[12px] text-red px-3 py-2 rounded-lg bg-red-light border border-red mt-1 mb-2">
               오류: {error.message}
