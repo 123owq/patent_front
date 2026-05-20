@@ -133,6 +133,10 @@ export function useChatbot(applicationNumber: string | null) {
     setPatchProposals([]);
   }, []);
 
+  const appendAssistantMessage = useCallback((content: string) => {
+    setMessages((prev) => [...prev, { role: 'assistant', content }]);
+  }, []);
+
   return {
     messages,
     proposals,
@@ -145,5 +149,6 @@ export function useChatbot(applicationNumber: string | null) {
     clearHistory,
     dismissRerunProposals,
     dismissPatchProposals,
+    appendAssistantMessage,
   };
 }

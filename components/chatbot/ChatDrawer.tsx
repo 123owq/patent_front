@@ -7,6 +7,7 @@ import { useChatbot } from '@/lib/hooks/useChatbot';
 import { useAnalysisCtx } from '@/lib/providers/AnalysisProvider';
 import { useUiStore } from '@/lib/store/ui-store';
 import { api } from '@/lib/api';
+import { buildPatchAppliedMessage, buildRerunAppliedMessage } from '@/lib/chat-result-messages';
 import type { RerunProposal, PatchProposal } from '@/lib/types/chat';
 
 interface ChatDrawerProps {
@@ -55,6 +56,7 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
     clearHistory,
     dismissRerunProposals,
     dismissPatchProposals,
+    appendAssistantMessage,
   } = useChatbot(applicationNumber);
 
   /* 새 메시지 / 스트리밍 텍스트 변경 시 자동 스크롤 */
@@ -97,12 +99,13 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
   const handleApplyPatch = async (proposal: PatchProposal, index: number) => {
     setApplyingPatch(index);
     try {
-      await api.applyEdit(applicationNumber, {
+      const updated = await api.applyEdit(applicationNumber, {
         target_path: proposal.target_path,
         new_value: proposal.proposed_value,
         user_instruction: proposal.instruction,
       });
-      mutate();
+      mutate(updated, false);
+      appendAssistantMessage(buildPatchAppliedMessage(proposal.target_path));
       setPatchDone(true);
       dismissPatchProposals();
     } catch (e) {
@@ -117,12 +120,14 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
     setRerunning(proposal.tool_name);
     setRerunError(null);
     try {
+      let updated;
       if (proposal.tool_name === 'strategy') {
-        await api.rerunStrategy(applicationNumber, { user_instruction: proposal.instruction });
+        updated = await api.rerunStrategy(applicationNumber, { user_instruction: proposal.instruction });
       } else {
-        await api.rerunAmendment(applicationNumber, { user_instruction: proposal.instruction });
+        updated = await api.rerunAmendment(applicationNumber, { user_instruction: proposal.instruction });
       }
-      mutate();
+      mutate(updated, false);
+      appendAssistantMessage(buildRerunAppliedMessage(proposal.tool_name, updated));
       setRerunDone(proposal.tool_name);
       dismissRerunProposals();
     } catch (e) {

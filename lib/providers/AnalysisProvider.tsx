@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import { useSearchParams } from 'next/navigation';
+import type { KeyedMutator } from 'swr';
 import { useAnalysis } from '@/lib/hooks/useAnalysis';
 import type { AnalysisResult } from '@/lib/types/analysis';
 
@@ -9,7 +10,7 @@ interface AnalysisCtx {
   analysis: AnalysisResult | null;
   isLoading: boolean;
   error: unknown;
-  mutate: () => void;
+  mutate: KeyedMutator<AnalysisResult>;
   modelId: string | null;
 }
 
@@ -17,7 +18,7 @@ const Ctx = createContext<AnalysisCtx>({
   analysis: null,
   isLoading: true,
   error: null,
-  mutate: () => {},
+  mutate: async () => undefined,
   modelId: null,
 });
 
