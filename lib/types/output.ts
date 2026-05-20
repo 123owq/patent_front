@@ -184,6 +184,21 @@ export interface CitedArtDetail {
 }
 
 // ─── Tool 에러 (백엔드 ToolError) ──────────────────────────────────────────
+// ----- Claim Conclusion (post-processing) -----
+export type Verdict = '동의' | '부분동의' | '반대';
+
+export interface ClaimConclusionItem {
+  claim_number: number;
+  rejection_type: RejectionType;
+  merged_from: string[];
+  our_verdict: Verdict;
+  our_reasoning: string;
+}
+
+export interface ClaimConclusionResult {
+  items: ClaimConclusionItem[];
+}
+
 export interface ToolError {
   tool_name: string;
   error_type: 'llm_failure' | 'validation_error' | 'timeout';

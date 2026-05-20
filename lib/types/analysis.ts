@@ -9,6 +9,7 @@ import type {
   ClaimChartResult,
   StrategyResult,
   AmendmentResult,
+  ClaimConclusionResult,
 } from './output';
 
 export interface EditLogEntry {
@@ -40,6 +41,7 @@ export interface AnalysisResult {
   claim_chart: ClaimChartResult;
   strategy: StrategyResult;
   amendment: AmendmentResult;
+  claim_conclusion?: ClaimConclusionResult | null;
 
   /** 별도 edits.log 파일에 저장되므로 API 응답에는 포함되지 않을 수 있음 */
   edit_log?: EditLogEntry[];

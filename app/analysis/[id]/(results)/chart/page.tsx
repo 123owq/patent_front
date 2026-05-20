@@ -2,6 +2,7 @@
 
 import { useAnalysisCtx }  from '@/lib/providers/AnalysisProvider';
 import { ClaimChartList }  from '@/components/chart/ClaimChartList';
+import { ClaimConclusionSection } from '@/components/chart/ClaimConclusionSection';
 import { LoadingSpinner }  from '@/components/shared/LoadingSpinner';
 
 export default function ChartPage() {
@@ -28,6 +29,7 @@ export default function ChartPage() {
         charts={analysis.claim_chart.charts}
         claims={analysis.claim_parse.claims}
       />
+      <ClaimConclusionSection conclusion={analysis.claim_conclusion} />
     </div>
   );
 }
