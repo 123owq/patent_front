@@ -1,60 +1,7 @@
 import { clsx } from 'clsx';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import type { Message } from '@/lib/types/chat';
-
-/** 인라인 코드/보정항 블록을 감지해 스타일링하는 최소 파서 */
-function renderContent(text: string) {
-  // ``` 코드 블록
-  const codeBlockRe = /```[\s\S]*?```/g;
-  const parts: React.ReactNode[] = [];
-  let last = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = codeBlockRe.exec(text)) !== null) {
-    if (match.index > last) {
-      parts.push(<span key={last}>{inlineMarkdown(text.slice(last, match.index))}</span>);
-    }
-    const code = match[0].replace(/^```[^\n]*\n?/, '').replace(/```$/, '');
-    parts.push(
-      <pre
-        key={match.index}
-        className="my-2 px-3 py-2 rounded-lg bg-[#1a1f2e] text-[#a8d8a8] text-[11.5px] leading-[1.7] overflow-x-auto font-mono whitespace-pre-wrap"
-      >
-        {code}
-      </pre>,
-    );
-    last = match.index + match[0].length;
-  }
-  if (last < text.length) {
-    parts.push(<span key={last}>{inlineMarkdown(text.slice(last))}</span>);
-  }
-  return parts;
-}
-
-/** `**bold**` / `_italic_` / `` `code` `` 처리 */
-function inlineMarkdown(text: string): React.ReactNode[] {
-  const re = /(\*\*.*?\*\*|`[^`]+`|_[^_]+_)/g;
-  const parts: React.ReactNode[] = [];
-  let last = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > last) parts.push(text.slice(last, m.index));
-    const raw = m[0];
-    if (raw.startsWith('**')) {
-      parts.push(<strong key={m.index}>{raw.slice(2, -2)}</strong>);
-    } else if (raw.startsWith('`')) {
-      parts.push(
-        <code key={m.index} className="px-1 py-0.5 rounded bg-border-light font-mono text-[11.5px]">
-          {raw.slice(1, -1)}
-        </code>,
-      );
-    } else if (raw.startsWith('_')) {
-      parts.push(<em key={m.index}>{raw.slice(1, -1)}</em>);
-    }
-    last = m.index + raw.length;
-  }
-  if (last < text.length) parts.push(text.slice(last));
-  return parts;
-}
 
 interface MessageBubbleProps {
   msg: Message;
@@ -76,7 +23,45 @@ export function MessageBubble({ msg, streamingText }: MessageBubbleProps) {
             : 'bg-bg text-text border border-border-light rounded-[12px_12px_12px_2px]',
         )}
       >
-        {isUser ? displayText : renderContent(displayText)}
+        {isUser ? (
+          displayText
+        ) : (
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              h1: ({ children }) => <h1 className="text-[15px] font-bold mt-2 mb-1">{children}</h1>,
+              h2: ({ children }) => <h2 className="text-[14px] font-bold mt-2 mb-1">{children}</h2>,
+              h3: ({ children }) => <h3 className="text-[13px] font-semibold mt-1.5 mb-0.5">{children}</h3>,
+              p: ({ children }) => <p className="mb-1.5 last:mb-0">{children}</p>,
+              strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+              em: ({ children }) => <em className="italic">{children}</em>,
+              code: ({ children, className }) =>
+                className ? (
+                  <pre className="my-2 px-3 py-2 rounded-lg bg-[#1a1f2e] text-[#a8d8a8] text-[11.5px] leading-[1.7] overflow-x-auto font-mono whitespace-pre-wrap">
+                    <code>{children}</code>
+                  </pre>
+                ) : (
+                  <code className="px-1 py-0.5 rounded bg-border-light font-mono text-[11.5px]">{children}</code>
+                ),
+              ul: ({ children }) => <ul className="list-disc list-inside mb-1.5 space-y-0.5">{children}</ul>,
+              ol: ({ children }) => <ol className="list-decimal list-inside mb-1.5 space-y-0.5">{children}</ol>,
+              li: ({ children }) => <li className="text-[13px]">{children}</li>,
+              hr: () => <hr className="my-2 border-border-light" />,
+              table: ({ children }) => (
+                <div className="overflow-x-auto my-2">
+                  <table className="w-full text-[12px] border-collapse">{children}</table>
+                </div>
+              ),
+              th: ({ children }) => <th className="px-2 py-1 border border-border-light bg-bg font-semibold text-left">{children}</th>,
+              td: ({ children }) => <td className="px-2 py-1 border border-border-light">{children}</td>,
+              blockquote: ({ children }) => (
+                <blockquote className="border-l-2 border-accent pl-3 my-1.5 text-muted italic">{children}</blockquote>
+              ),
+            }}
+          >
+            {displayText}
+          </ReactMarkdown>
+        )}
         {streamingText !== undefined && (
           <span className="inline-block w-[2px] h-[14px] bg-accent ml-0.5 align-middle animate-pulse" />
         )}

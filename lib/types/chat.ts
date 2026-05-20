@@ -27,12 +27,20 @@ export interface ChatResponse {
 
 /**
  * 챗봇이 propose_regenerate 툴을 호출할 때 SSE로 내려오는 구조.
- * tool_name: "strategy" | "amendment"
- * instruction: LLM이 생성한 재실행 힌트 (user_instruction으로 그대로 전달)
  */
 export interface RerunProposal {
   tool_name: 'strategy' | 'amendment';
   instruction: string;
+}
+
+/**
+ * 챗봇이 propose_patch 툴을 호출할 때 SSE로 내려오는 구조.
+ * target_path: 수정할 필드 경로 (예: "amendment.defensive_draft.amended_claims[0].amended_text")
+ */
+export interface PatchProposal {
+  target_path: string;
+  instruction: string;
+  proposed_value: string;
 }
 
 export interface StreamChatCallbacks {
@@ -41,4 +49,6 @@ export interface StreamChatCallbacks {
   onError?: (err: Error) => void;
   /** propose_regenerate 이벤트 수신 시 호출 */
   onRerunProposal?: (proposals: RerunProposal[]) => void;
+  /** propose_patch 이벤트 수신 시 호출 */
+  onPatchProposal?: (proposals: PatchProposal[]) => void;
 }

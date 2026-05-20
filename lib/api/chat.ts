@@ -41,15 +41,28 @@ export function streamChat(
         if (data.type === 'token' && typeof data.content === 'string') {
           callbacks.onToken(data.content);
         }
-        // propose_regenerate 이벤트: data.data = [{tool:"propose_regenerate", input:{tool_name, hint}}]
         if (data.type === 'proposals' && Array.isArray(data.data)) {
-          const rerunProposals: RerunProposal[] = (data.data as Array<Record<string, unknown>>)
+          const all = data.data as Array<Record<string, unknown>>;
+
+          const rerunProposals: RerunProposal[] = all
             .filter((p) => p.tool === 'propose_regenerate')
             .map((p) => {
               const input = p.input as Record<string, string>;
               return { tool_name: input.tool_name as RerunProposal['tool_name'], instruction: input.hint };
             });
           if (rerunProposals.length > 0) callbacks.onRerunProposal?.(rerunProposals);
+
+          const patchProposals: import('../types/chat').PatchProposal[] = all
+            .filter((p) => p.tool === 'propose_patch')
+            .map((p) => {
+              const input = p.input as Record<string, string>;
+              return {
+                target_path: input.target_path,
+                instruction: input.instruction,
+                proposed_value: input.proposed_value,
+              };
+            });
+          if (patchProposals.length > 0) callbacks.onPatchProposal?.(patchProposals);
         }
         if (data.type === 'done') {
           ctrl.abort('done');

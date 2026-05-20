@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { api } from '../api';
-import type { Message, EditProposal, RerunProposal } from '../types/chat';
+import type { Message, EditProposal, RerunProposal, PatchProposal } from '../types/chat';
 import type { StrategyType } from '../types/output';
 
 const storageKey = (appNum: string) => `chatbot-history-${appNum}`;
@@ -11,6 +11,7 @@ export function useChatbot(applicationNumber: string | null) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [proposals, setProposals] = useState<EditProposal[]>([]);
   const [rerunProposals, setRerunProposals] = useState<RerunProposal[]>([]);
+  const [patchProposals, setPatchProposals] = useState<PatchProposal[]>([]);
   const [streaming, setStreaming] = useState(false);
   const [streamingText, setStreamingText] = useState('');
   const [error, setError] = useState<Error | null>(null);
@@ -72,6 +73,9 @@ export function useChatbot(applicationNumber: string | null) {
           onRerunProposal: (incoming) => {
             setRerunProposals(incoming);
           },
+          onPatchProposal: (incoming) => {
+            setPatchProposals(incoming);
+          },
           onDone: () => {
             const assistantMsg: Message = {
               role: 'assistant',
@@ -83,6 +87,7 @@ export function useChatbot(applicationNumber: string | null) {
             setStreaming(false);
             unsubRef.current = null;
           },
+
           onError: (err) => {
             setError(err);
             if (accumulated) {
@@ -110,6 +115,7 @@ export function useChatbot(applicationNumber: string | null) {
     setMessages([]);
     setProposals([]);
     setRerunProposals([]);
+    setPatchProposals([]);
     setStreamingText('');
     setStreaming(false);
     setError(null);
@@ -122,15 +128,21 @@ export function useChatbot(applicationNumber: string | null) {
     setRerunProposals([]);
   }, []);
 
+  const dismissPatchProposals = useCallback(() => {
+    setPatchProposals([]);
+  }, []);
+
   return {
     messages,
     proposals,
     rerunProposals,
+    patchProposals,
     streaming,
     streamingText,
     error,
     send,
     clearHistory,
     dismissRerunProposals,
+    dismissPatchProposals,
   };
 }

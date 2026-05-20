@@ -7,7 +7,7 @@ import { useChatbot } from '@/lib/hooks/useChatbot';
 import { useAnalysisCtx } from '@/lib/providers/AnalysisProvider';
 import { useUiStore } from '@/lib/store/ui-store';
 import { api } from '@/lib/api';
-import type { RerunProposal } from '@/lib/types/chat';
+import type { RerunProposal, PatchProposal } from '@/lib/types/chat';
 
 interface ChatDrawerProps {
   applicationNumber: string;
@@ -36,6 +36,8 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [rerunning, setRerunning] = useState<RerunProposal['tool_name'] | null>(null);
   const [rerunDone, setRerunDone] = useState<RerunProposal['tool_name'] | null>(null);
+  const [applyingPatch, setApplyingPatch] = useState<number | null>(null);
+  const [patchDone, setPatchDone] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeStrategy = useUiStore((s) => s.activeStrategy);
@@ -44,12 +46,14 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
   const {
     messages,
     rerunProposals,
+    patchProposals,
     streaming,
     streamingText,
     error,
     send,
     clearHistory,
     dismissRerunProposals,
+    dismissPatchProposals,
   } = useChatbot(applicationNumber);
 
   /* 새 메시지 / 스트리밍 텍스트 변경 시 자동 스크롤 */
@@ -84,6 +88,25 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
+    }
+  };
+
+  /* 패치 적용 */
+  const handleApplyPatch = async (proposal: PatchProposal, index: number) => {
+    setApplyingPatch(index);
+    try {
+      await api.applyEdit(applicationNumber, {
+        target_path: proposal.target_path,
+        new_value: proposal.proposed_value,
+        user_instruction: proposal.instruction,
+      });
+      mutate();
+      setPatchDone(true);
+      dismissPatchProposals();
+    } catch (e) {
+      console.error('patch failed', e);
+    } finally {
+      setApplyingPatch(null);
     }
   };
 
@@ -218,6 +241,55 @@ export function ChatDrawer({ applicationNumber, open, onClose }: ChatDrawerProps
                   닫기
                 </button>
               </div>
+            </div>
+          )}
+
+          {/* ── 패치 제안 카드 ── */}
+          {patchProposals.length > 0 && (
+            <div className="mt-2 mb-3 rounded-[10px] border border-border bg-surface overflow-hidden">
+              <div className="px-3.5 py-2 border-b border-border">
+                <span className="text-[11px] font-bold text-text uppercase tracking-wide">
+                  AI 수정 제안
+                </span>
+              </div>
+              <div className="px-3.5 py-3 flex flex-col gap-2.5">
+                {patchProposals.map((p, i) => (
+                  <div key={i} className="flex flex-col gap-1.5">
+                    <div className="text-[11px] text-muted font-mono break-all">{p.target_path}</div>
+                    <div className="text-[12px] text-text">{p.instruction}</div>
+                    <div className="text-[11px] bg-bg rounded px-2 py-1 font-mono text-accent break-all">
+                      {p.proposed_value.length > 120 ? p.proposed_value.slice(0, 120) + '...' : p.proposed_value}
+                    </div>
+                    <button
+                      onClick={() => handleApplyPatch(p, i)}
+                      disabled={applyingPatch !== null}
+                      className="self-end flex items-center gap-1.5 px-3 py-1.5 bg-text text-bg text-[12px] font-bold rounded-lg border-none cursor-pointer disabled:opacity-60 transition-opacity"
+                    >
+                      {applyingPatch === i ? '적용 중...' : '적용'}
+                    </button>
+                  </div>
+                ))}
+                <button
+                  onClick={dismissPatchProposals}
+                  className="self-end text-[11px] text-muted hover:text-text bg-transparent border-none cursor-pointer mt-0.5"
+                >
+                  닫기
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 패치 완료 알림 */}
+          {patchDone && (
+            <div className="flex items-center gap-2 mt-1 mb-2 px-3 py-2 rounded-lg bg-green-light border border-green text-[12px] text-text">
+              <span className="text-green">✓</span>
+              <span>수정이 적용되었습니다.</span>
+              <button
+                onClick={() => setPatchDone(false)}
+                className="ml-auto text-muted hover:text-text bg-transparent border-none cursor-pointer text-[13px] leading-none"
+              >
+                ✕
+              </button>
             </div>
           )}
 
