@@ -43,7 +43,7 @@ export function UploadDropzone({ onFiles, accept = '.json,.pdf,.txt' }: UploadDr
     >
       <div className="text-2xl mb-2">📂</div>
       <p className="text-[13px] text-muted">
-        JSON · PDF 파일을 드래그하거나{' '}
+        JSON 파일을 드래그하거나{' '}
         <span className="text-accent font-semibold">클릭하여 업로드</span>
       </p>
       <p className="text-[11px] text-light mt-1">

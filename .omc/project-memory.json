@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastScanned": 1779357755891,
+  "lastScanned": 1780294203875,
   "projectRoot": "c:\\Users\\2343\\Desktop\\patent\\patent-frontend",
   "techStack": {
     "languages": [
@@ -93,7 +93,7 @@
       "path": "app",
       "purpose": "Application code",
       "fileCount": 4,
-      "lastAccessed": 1779357755782,
+      "lastAccessed": 1780294203811,
       "keyFiles": [
         "favicon.ico",
         "globals.css",
@@ -105,7 +105,7 @@
       "path": "backend",
       "purpose": null,
       "fileCount": 9,
-      "lastAccessed": 1779357755784,
+      "lastAccessed": 1780294203812,
       "keyFiles": [
         "docs.zip",
         "guide1.md",
@@ -118,14 +118,14 @@
       "path": "components",
       "purpose": "UI components",
       "fileCount": 0,
-      "lastAccessed": 1779357755804,
+      "lastAccessed": 1780294203822,
       "keyFiles": []
     },
     "docs": {
       "path": "docs",
       "purpose": "Documentation",
       "fileCount": 3,
-      "lastAccessed": 1779357755806,
+      "lastAccessed": 1780294203823,
       "keyFiles": [
         "api-contract.md",
         "changelog-before-rewrite.md",
@@ -136,7 +136,7 @@
       "path": "lib",
       "purpose": "Library code",
       "fileCount": 7,
-      "lastAccessed": 1779357755807,
+      "lastAccessed": 1780294203824,
       "keyFiles": [
         "chat-proposals.test.ts",
         "chat-proposals.ts",
@@ -149,7 +149,7 @@
       "path": "styles",
       "purpose": null,
       "fileCount": 1,
-      "lastAccessed": 1779357755808,
+      "lastAccessed": 1780294203824,
       "keyFiles": [
         "tokens.css"
       ]
@@ -158,35 +158,162 @@
       "path": "tests",
       "purpose": "Test files",
       "fileCount": 0,
-      "lastAccessed": 1779357755809,
+      "lastAccessed": 1780294203824,
       "keyFiles": []
     },
     "backend\\data": {
       "path": "backend\\data",
       "purpose": "Data files",
       "fileCount": 0,
-      "lastAccessed": 1779357755814,
+      "lastAccessed": 1780294203826,
       "keyFiles": []
     },
     "backend\\docs": {
       "path": "backend\\docs",
       "purpose": "Documentation",
       "fileCount": 0,
-      "lastAccessed": 1779357755817,
+      "lastAccessed": 1780294203827,
       "keyFiles": []
     },
     "lib\\api": {
       "path": "lib\\api",
       "purpose": "API routes",
-      "fileCount": 7,
-      "lastAccessed": 1779357755821,
+      "fileCount": 8,
+      "lastAccessed": 1780294203829,
       "keyFiles": [
         "analysis.test.ts",
         "analysis.ts",
-        "chat.ts"
+        "chat.test.ts"
       ]
     }
   },
-  "hotPaths": [],
+  "hotPaths": [
+    {
+      "path": "",
+      "accessCount": 5,
+      "lastAccessed": 1779433482871,
+      "type": "directory"
+    },
+    {
+      "path": "lib\\types\\output.ts",
+      "accessCount": 2,
+      "lastAccessed": 1779432161857,
+      "type": "file"
+    },
+    {
+      "path": "lib\\types",
+      "accessCount": 2,
+      "lastAccessed": 1779432167823,
+      "type": "directory"
+    },
+    {
+      "path": "components\\amendments\\AmendedClaimCard.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1779432421554,
+      "type": "file"
+    },
+    {
+      "path": "lib",
+      "accessCount": 2,
+      "lastAccessed": 1779434257002,
+      "type": "directory"
+    },
+    {
+      "path": "app\\analysis\\[id]\\(results)\\amendments\\page.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779431968164,
+      "type": "file"
+    },
+    {
+      "path": "components\\shared",
+      "accessCount": 1,
+      "lastAccessed": 1779432012560,
+      "type": "directory"
+    },
+    {
+      "path": "components\\shared\\DiffRenderer.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779432015851,
+      "type": "file"
+    },
+    {
+      "path": "lib\\types\\analysis.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779432171465,
+      "type": "file"
+    },
+    {
+      "path": "package.json",
+      "accessCount": 1,
+      "lastAccessed": 1779432201764,
+      "type": "directory"
+    },
+    {
+      "path": "lib\\utils\\diff.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779432380465,
+      "type": "file"
+    },
+    {
+      "path": "components\\upload\\UploadDropzone.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779432972365,
+      "type": "file"
+    },
+    {
+      "path": "app\\upload\\page.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779432987778,
+      "type": "file"
+    },
+    {
+      "path": "lib\\config.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779433020198,
+      "type": "file"
+    },
+    {
+      "path": "lib\\api\\analysis.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779433024547,
+      "type": "file"
+    },
+    {
+      "path": "components\\chart\\ClaimChartCard.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779433468629,
+      "type": "file"
+    },
+    {
+      "path": "app\\analysis\\[id]\\(results)\\chart\\page.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779433487487,
+      "type": "file"
+    },
+    {
+      "path": "components\\chart\\ClaimChartList.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779433516290,
+      "type": "file"
+    },
+    {
+      "path": "lib\\providers\\AnalysisProvider.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779433522514,
+      "type": "file"
+    },
+    {
+      "path": "components\\chart\\ClaimConclusionSection.utils.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779434115429,
+      "type": "file"
+    },
+    {
+      "path": "components\\chart\\ClaimConclusionSection.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779434149178,
+      "type": "file"
+    }
+  ],
   "userDirectives": []
 }

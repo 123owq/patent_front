@@ -69,6 +69,20 @@ export interface ApplyEditRequest {
   user_instruction?: string | null;
 }
 
+export interface PreviewEditRequest {
+  target_path: string;
+  new_value: string;
+}
+
+export interface PreviewEditResponse {
+  target_path: string;
+  current_value: unknown;
+  proposed_value: unknown;
+  normalized_value: unknown;
+  value_type: string;
+  next_version: number;
+}
+
 export interface RevertEditRequest {
   version: number;
 }

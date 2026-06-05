@@ -12,6 +12,8 @@ import type {
   StartAnalysisRequest,
   StartAnalysisResponse,
   ApplyEditRequest,
+  PreviewEditRequest,
+  PreviewEditResponse,
   RevertEditRequest,
   RerunAmendmentRequest,
   RerunStrategyRequest,
@@ -78,6 +80,21 @@ async function applyEdit(
     ],
   };
   return updated;
+}
+
+async function previewEdit(
+  _applicationNumber: string,
+  req: PreviewEditRequest,
+): Promise<PreviewEditResponse> {
+  await delay(250);
+  return {
+    target_path: req.target_path,
+    current_value: '(mock current value)',
+    proposed_value: req.new_value,
+    normalized_value: req.new_value,
+    value_type: 'str',
+    next_version: MOCK_ANALYSIS.version + 1,
+  };
 }
 
 async function rerunStrategy(
@@ -227,6 +244,7 @@ export const mockHandlers = {
   getAnalysis,
   subscribeProgress,
   applyEdit,
+  previewEdit,
   revertEdit,
   rerunAmendment,
   rerunStrategy,

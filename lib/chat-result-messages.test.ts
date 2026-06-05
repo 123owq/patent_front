@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { AnalysisResult } from './types/analysis';
-import { buildPatchAppliedMessage, buildRerunAppliedMessage } from './chat-result-messages';
+import {
+  buildPatchAppliedMessage,
+  buildRerunAppliedMessage,
+  getRerunCompletionSummary,
+  getRerunProgressSteps,
+} from './chat-result-messages';
 
 const analysis = {
   application_number: '10-2014-0036561',
@@ -25,6 +30,35 @@ describe('chat result messages', () => {
 
   it('summarizes strategy rerun results', () => {
     expect(buildRerunAppliedMessage('strategy', analysis)).toContain('전략과 보정안 재생성 완료');
+  });
+
+  it('returns expected progress steps for strategy reruns', () => {
+    expect(getRerunProgressSteps('strategy')).toEqual([
+      '전략 재생성 중',
+      '보정안 재생성 중',
+      '결과 저장 중',
+    ]);
+  });
+
+  it('returns expected progress steps for amendment reruns', () => {
+    expect(getRerunProgressSteps('amendment')).toEqual([
+      '보정안 재생성 중',
+      '결과 저장 중',
+    ]);
+  });
+
+  it('builds rerun completion summary data', () => {
+    expect(getRerunCompletionSummary('strategy', analysis)).toEqual({
+      title: '전략과 보정안 재생성 완료',
+      version: 7,
+      offensiveCount: 2,
+      defensiveCount: 1,
+      changedItems: [
+        '방어/공격 전략 결과 갱신',
+        '공격안 2개 보정청구항 반영',
+        '방어안 1개 보정청구항 반영',
+      ],
+    });
   });
 
   it('summarizes applied patches', () => {

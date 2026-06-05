@@ -2,13 +2,15 @@ import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { apiFetch } from './client';
 import { config } from '../config';
 import type { ChatRequest, ChatResponse, StreamChatCallbacks, RerunProposal } from '../types/chat';
+import { withModelQuery } from '../model-options';
 
 export async function chat(
   applicationNumber: string,
   req: ChatRequest,
+  modelId?: string | null,
 ): Promise<ChatResponse> {
   return apiFetch<ChatResponse>(
-    `/api/v1/analysis/${encodeURIComponent(applicationNumber)}/chat`,
+    withModelQuery(`/api/v1/analysis/${encodeURIComponent(applicationNumber)}/chat`, modelId),
     { method: 'POST', body: JSON.stringify(req) },
   );
 }
@@ -25,9 +27,21 @@ export function streamChat(
   applicationNumber: string,
   req: ChatRequest,
   callbacks: StreamChatCallbacks,
+  modelId?: string | null,
 ): () => void {
   const ctrl = new AbortController();
-  const url = `${config.apiBaseUrl}/api/v1/analysis/${encodeURIComponent(applicationNumber)}/chat/stream`;
+  const path = withModelQuery(
+    `/api/v1/analysis/${encodeURIComponent(applicationNumber)}/chat/stream`,
+    modelId,
+  );
+  const url = `${config.apiBaseUrl}${path}`;
+  let doneNotified = false;
+
+  const notifyDone = () => {
+    if (doneNotified) return;
+    doneNotified = true;
+    callbacks.onDone?.();
+  };
 
   void fetchEventSource(url, {
     method: 'POST',
@@ -47,8 +61,19 @@ export function streamChat(
           const rerunProposals: RerunProposal[] = all
             .filter((p) => p.tool === 'propose_regenerate')
             .map((p) => {
-              const input = p.input as Record<string, string>;
-              return { tool_name: input.tool_name as RerunProposal['tool_name'], instruction: input.hint };
+              const input = p.input as Record<string, unknown>;
+              return {
+                tool_name: input.tool_name as RerunProposal['tool_name'],
+                instruction: String(input.hint ?? ''),
+                original_request: typeof input.original_request === 'string' ? input.original_request : undefined,
+                plan_summary: typeof input.plan_summary === 'string' ? input.plan_summary : undefined,
+                rationale: Array.isArray(input.rationale)
+                  ? input.rationale.filter((item): item is string => typeof item === 'string')
+                  : undefined,
+                constraints: Array.isArray(input.constraints)
+                  ? input.constraints.filter((item): item is string => typeof item === 'string')
+                  : undefined,
+              };
             });
           if (rerunProposals.length > 0) callbacks.onRerunProposal?.(rerunProposals);
 
@@ -65,8 +90,8 @@ export function streamChat(
           if (patchProposals.length > 0) callbacks.onPatchProposal?.(patchProposals);
         }
         if (data.type === 'done') {
+          notifyDone();
           ctrl.abort('done');
-          callbacks.onDone?.();
         }
       } catch { /* JSON 파싱 실패 무시 */ }
     },
@@ -75,7 +100,7 @@ export function streamChat(
       throw err;
     },
     onclose() {
-      callbacks.onDone?.();
+      notifyDone();
     },
   }).catch((err: unknown) => {
     if (ctrl.signal.aborted) return;

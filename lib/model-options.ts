@@ -7,6 +7,7 @@ export const ANALYSIS_MODEL_OPTIONS: AnalysisModelOption[] = [
   { id: 'openai__gpt-5.4', label: 'openai/gpt-5.4' },
   { id: 'anthropic__claude-sonnet-4.6', label: 'anthropic/claude-sonnet-4.6' },
   { id: 'deepseek__deepseek-v4-flash', label: 'deepseek/deepseek-v4-flash' },
+  { id: 'deepseek__deepseek-v4-pro', label: 'deepseek/deepseek-v4-pro' },
   { id: 'google__gemini-3.1-pro-preview', label: 'google/gemini-3.1-pro-preview' },
 ];
 

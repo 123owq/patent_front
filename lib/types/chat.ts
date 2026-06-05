@@ -31,6 +31,10 @@ export interface ChatResponse {
 export interface RerunProposal {
   tool_name: 'strategy' | 'amendment';
   instruction: string;
+  original_request?: string;
+  plan_summary?: string;
+  rationale?: string[];
+  constraints?: string[];
 }
 
 /**

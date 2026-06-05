@@ -41,7 +41,7 @@ export function ClaimChartCard({ row, elementLabel }: ClaimChartCardProps) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <div className="text-right">
-            <div className="text-[10px] text-muted mb-1">우리 판단</div>
+            <div className="text-[10px] text-muted mb-1">ai 판단</div>
             <MatchBadge match={row.our_match} />
           </div>
           {row.examiner_match && (
@@ -59,7 +59,7 @@ export function ClaimChartCard({ row, elementLabel }: ClaimChartCardProps) {
       {open && (
         <div className="border-t border-border-light px-[18px] py-4 grid grid-cols-2 gap-4">
           <div>
-            <div className="text-[10px] font-bold text-accent uppercase tracking-wide mb-2">우리 측 분석</div>
+            <div className="text-[10px] font-bold text-accent uppercase tracking-wide mb-2">ai 분석</div>
             <p className="text-[13px] text-text leading-[1.75]">{row.our_explanation}</p>
           </div>
           <div>

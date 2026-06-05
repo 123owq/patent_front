@@ -81,7 +81,7 @@ export default function SummaryPage() {
           <KpiCard
             label="불일치 항목"
             value={`${disagreements.length}건`}
-            sub="심사관 판단 오류"
+            sub="심사관과 ai 판단 불일치"
             colorClass="text-orange"
           />
         </div>

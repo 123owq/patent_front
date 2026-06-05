@@ -14,7 +14,7 @@ export function DisagreementAlert({ elementIds }: DisagreementAlertProps) {
         <div className="text-[13px] text-orange/90">
           구성요소{' '}
           <span className="font-mono font-bold">{elementIds.join(', ')}</span>에서
-          심사관 판단에 오류가 있습니다. 공격 전략의 핵심 근거로 활용 가능합니다.
+          심사관 판단과 불일치가 있습니다. 공격 전략의 핵심 근거로 활용 가능합니다.
         </div>
       </div>
     </div>

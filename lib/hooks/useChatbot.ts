@@ -8,7 +8,7 @@ import type { StrategyType } from '../types/output';
 
 const storageKey = (appNum: string) => `chatbot-history-${appNum}`;
 
-export function useChatbot(applicationNumber: string | null) {
+export function useChatbot(applicationNumber: string | null, modelId?: string | null) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [proposals, setProposals] = useState<EditProposal[]>([]);
   const [rerunProposals, setRerunProposals] = useState<RerunProposal[]>([]);
@@ -103,11 +103,12 @@ export function useChatbot(applicationNumber: string | null) {
             unsubRef.current = null;
           },
         },
+        modelId,
       );
 
       unsubRef.current = unsub;
     },
-    [applicationNumber, messages, streaming],
+    [applicationNumber, messages, streaming, modelId],
   );
 
   const clearHistory = useCallback(() => {

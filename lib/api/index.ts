@@ -19,7 +19,7 @@
 import { config } from '../config';
 import { startAnalysis, getAnalysis, getCitedArtDetail, rerunAmendment, rerunStrategy } from './analysis';
 import { subscribeProgress } from './stream';
-import { applyEdit, revertEdit } from './edits';
+import { applyEdit, previewEdit, revertEdit } from './edits';
 import { chat, streamChat } from './chat';
 import { mockHandlers } from '../mock/handlers';
 
@@ -33,6 +33,7 @@ export interface ApiSurface {
   getAnalysis: typeof getAnalysis;
   subscribeProgress: typeof subscribeProgress;
   applyEdit: typeof applyEdit;
+  previewEdit: typeof previewEdit;
   revertEdit: typeof revertEdit;
   chat: typeof chat;
   streamChat: typeof streamChat;
@@ -46,6 +47,7 @@ const realApi: ApiSurface = {
   getAnalysis,
   subscribeProgress,
   applyEdit,
+  previewEdit,
   revertEdit,
   chat,
   streamChat,
@@ -59,6 +61,7 @@ const mockApi: ApiSurface = {
   getAnalysis: mockHandlers.getAnalysis,
   subscribeProgress: mockHandlers.subscribeProgress,
   applyEdit: mockHandlers.applyEdit,
+  previewEdit: mockHandlers.previewEdit,
   revertEdit: mockHandlers.revertEdit,
   chat: mockHandlers.chat,
   streamChat: mockHandlers.streamChat,
